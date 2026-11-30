@@ -39,13 +39,19 @@ echo.
 echo [3/3] opening a public tunnel...
 echo.
 echo   ------------------------------------------------------------
+REM The binary is not committed (53 MB), so fetch it on first run.
+if not exist "deploy\tunnel\cloudflared.exe" (
+  echo   cloudflared not found, downloading it now ^(~53 MB, one time^)...
+  node deploy\ensure-cloudflared.mjs
+)
+
 if exist "deploy\tunnel\cloudflared.exe" (
   node deploy\tunnel.mjs --write
 ) else (
-  echo   cloudflared is missing, so no public URL can be created.
+  echo   no cloudflared, so no public URL can be created.
   echo.
   echo   Options:
-  echo     1. download cloudflared into deploy\tunnel\  ^(see docs\DEPLOY.md^)
+  echo     1. run: node deploy\ensure-cloudflared.mjs
   echo     2. or use a LAN address below if the phone is on the same wifi
 )
 echo.
