@@ -31,3 +31,4 @@ deploy/gh/
 *.mobileprovision
 mobile/signing/certs/
 mobile/signing/build/
+# keep deliver/ tracked: it holds the built ipa

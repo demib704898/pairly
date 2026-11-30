@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#FBFFF8">
+<title>Pairly</title>
+<!-- Capacitor's core is a bare ESM package and there is no bundler in this
+     shell, so the specifier is mapped explicitly. The file is copied from
+     node_modules into www/vendor by scripts/vendor-capacitor.mjs. -->
+<script type="importmap">
+{
+  "imports": {
+    "@capacitor/core": "./vendor/capacitor-core.js"
+  }
+}
+</script>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <span class="brand">Pairly</span>
+  <span class="chip" id="liveChip"><i class="dot"></i><span id="liveText">Connecting</span></span>
+</header>
+
+<main>
+  <!-- --------------------------------------------------------------- auth -->
+  <section id="auth">
+    <div class="card">
+      <h2 id="authTitle">Sign in</h2>
+      <label><span>Email</span><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <label><span>Password</span><input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
+      <label id="nameRow" class="hidden"><span>Display name</span><input id="displayName" type="text" autocomplete="nickname" placeholder="What your partner sees"></label>
+      <label><span>Server</span><input id="apiBase" type="url" inputmode="url" value="http://192.168.1.20:8787"></label>
+      <button class="btn" id="signIn">Sign in</button>
+      <button class="btn ghost" id="toggleMode">Create an account</button>
+      <p class="hint">Use your computer's LAN address (the one printed by the server), not <code>127.0.0.1</code>. Both phones must reach the same server.</p>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- live -->
+  <section id="tab-live" class="tab hidden">
+    <div class="mapwrap">
+      <canvas id="map"></canvas>
+      <div class="overlay">
+        <button class="mapbtn" id="zoomIn">+</button>
+        <button class="mapbtn" id="zoomOut">−</button>
+        <button class="mapbtn" id="recenter">◎</button>
+      </div>
+      <div class="apart" id="apart">
+        <div class="k">You are apart</div>
+        <div class="big" id="apartValue">—</div>
+        <div class="p" id="apartNote">waiting for locations</div>
+      </div>
+    </div>
+
+    <div class="card" id="partnerCard">
+      <div class="rowline"><b id="partnerName">Partner</b><span class="tiny" id="partnerSeen"></span></div>
+      <div class="tiles">
+        <div class="tile"><div class="k">Battery</div><div class="v" id="tBattery">—</div></div>
+        <div class="tile"><div class="k">Network</div><div class="v" id="tNetwork">—</div></div>
+        <div class="tile"><div class="k">Activity</div><div class="v" id="tActivity">—</div></div>
+      </div>
+      <p class="tiny hidden" id="redactedNote">Some fields are hidden because they are not shared with you.</p>
+    </div>
+    <div class="card" id="pairCard">
+      <h2>Pair with your partner</h2>
+      <div class="rows" id="pairRows">
+        <div class="row"><span>Status</span><b id="pairStatus">—</b></div>
+      </div>
+      <div id="pairInvite" class="hidden">
+        <p class="hint" style="margin-top:0">Send this code to your partner. It works once.</p>
+        <div class="code" id="inviteCode">——————</div>
+        <button class="btn ghost" id="genInvite">Generate invite code</button>
+      </div>
+      <div id="pairJoin">
+        <p class="hint" style="margin-top:0">Or enter the code your partner sent you.</p>
+        <input id="joinCode" type="text" maxlength="6" placeholder="ABC234"
+               style="text-transform:uppercase;letter-spacing:.2em;text-align:center;font-family:var(--mono)">
+        <button class="btn" id="joinBtn" style="margin-top:10px">Join</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------- sharing -->
+  <section id="tab-share" class="tab hidden">
+    <div class="card">
+      <h2>Sharing from this phone</h2>
+      <div class="state" id="stateBar"><i class="dot" id="stateDot"></i><span id="stateText">Checking…</span></div>
+      <div class="rows">
+        <div class="row"><span>Authorization</span><b id="authz">—</b></div>
+        <div class="row"><span>Tracking</span><b id="tracking">—</b></div>
+        <div class="row"><span>Points queued</span><b id="pending">—</b></div>
+        <div class="row"><span>Power mode</span><b id="power">—</b></div>
+      </div>
+      <button class="btn" id="startBtn">Start sharing</button>
+      <button class="btn ghost" id="fixBtn">Request Always permission</button>
+      <button class="btn ghost" id="settingsBtn">Open iOS Settings</button>
+      <p class="hint">iOS needs <b>“Always”</b> plus the <b>location</b> background mode for tracking to survive the screen locking. If no prompt appears, grant “When In Use” first, then tap “Request Always” again. Turn Low Power Mode off — it pauses background location.</p>
+    </div>
+
+    <div class="card">
+      <h2>Diagnostics</h2>
+      <div class="rows">
+        <div class="row"><span>Platform</span><b id="platform">—</b></div>
+        <div class="row"><span>Server</span><b id="dServer">—</b></div>
+        <div class="row"><span>Session</span><b id="dSession">—</b></div>
+        <div class="row"><span>Pair</span><b id="dPair">—</b></div>
+      </div>
+      <button class="btn danger" id="signOut">Sign out</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar hidden" id="tabbar">
+  <button data-tab="live" class="active">
+    <svg viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+    <span>Map</span>
+  </button>
+  <button data-tab="share">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+    <span>Sharing</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+	"appId": "top.pairly.app",
+	"appName": "Pairly",
+	"webDir": "www",
+	"server": {
+		"androidScheme": "https"
+	},
+	"ios": {
+		"contentInset": "always"
+	},
+	"packageClassList": []
+}
