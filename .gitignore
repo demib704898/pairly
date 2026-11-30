@@ -39,3 +39,9 @@ deploy/vps/staging/
 mobile/scripts/dbg-*.mjs
 deploy/vps/*_ed25519
 deploy/vps/*.pub
+deliver/ipa/
+deliver/ipa2/
+deliver/unpacked/
+deliver/unpacked2/
+deliver/*.zip
+deliver/Pairly.ipa
