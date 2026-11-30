@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'top.pairly.app'
+    compileSdk 35
+    // The local SDK ships build-tools 35.0.0 only.
+    buildToolsVersion "35.0.0"
+
+    defaultConfig {
+        applicationId "top.pairly.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        // Points at the Pairly API. 10.0.2.2 is the host loopback as seen
+        // from an Android emulator.
+        buildConfigField "String", "API_BASE", '"http://10.0.2.2:8787"'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packagingOptions {
+        resources.excludes += ['META-INF/*']
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.12.0'
+}

@@ -1,0 +1,31 @@
+node_modules/
+server/data/
+logs/
+shots/
+*.db
+*.db-wal
+*.db-shm
+
+# vendored build tools (large, machine-specific)
+android/.tools/
+android/.sdk/
+android/app/build/
+android/build/
+mobile/node_modules/
+
+# generated iOS build output
+mobile/ios/App/Pods/
+mobile/ios/App/App/public/
+mobile/ios/App/build/
+mobile/build/
+mobile/www/vendor/
+
+# headless-browser scratch
+.chrome-profile/
+.chrome-dbg*/
+mobile/.chrome*/
+deploy/tunnel/
+deploy/gh/
+*.pem
+*.p12
+*.mobileprovision

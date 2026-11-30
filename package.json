@@ -1,0 +1,21 @@
+{
+  "name": "pairly",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Couple location & presence sharing app — an original reimplementation of the Lookus category (node:sqlite + dependency-free ESM SPA).",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "demo": "node -e \"process.env.PAIRLY_SEED='1';require('./server/index.js')\"",
+    "test": "node --test test/core.test.js",
+    "smoke": "node scripts/smoke.mjs",
+    "ui": "node scripts/ui-check.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "localtunnel": "^2.0.2"
+  }
+}

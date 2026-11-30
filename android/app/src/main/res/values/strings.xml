@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pairly</string>
+    <string name="channel_tracking">Location sharing</string>
+    <string name="channel_tracking_desc">Keeps your partner\'s map up to date while the app is closed</string>
+    <string name="notif_tracking_title">Sharing your location</string>
+    <string name="notif_tracking_body">Pairly is reporting your location to your partner</string>
+    <string name="notif_stop">Stop</string>
+</resources>

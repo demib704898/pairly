@@ -1,0 +1,9 @@
+﻿{
+  "name": "PairlyTracker",
+  "version": "1.0.0",
+  "description": "Background location tracking for Pairly on iOS",
+  "main": "dist/plugin.cjs.js",
+  "types": "dist/esm/index.d.ts",
+  "files": ["ios", "dist", "Package.swift"],
+  "capacitor": { "ios": { "src": "ios" } }
+}

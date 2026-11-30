@@ -1,0 +1,97 @@
+{
+  "cases": [
+    {
+      "name": "first fix accepted",
+      "steps": [
+        { "lat": 31.2304, "lng": 121.4737, "accuracy": 8, "t": 0 }
+      ],
+      "expect": [{ "accept": true, "stationary": false }]
+    },
+    {
+      "name": "accuracy noise rejected",
+      "steps": [
+        { "lat": 31.2304, "lng": 121.4737, "accuracy": 8, "t": 0 },
+        { "lat": 31.2305, "lng": 121.4738, "accuracy": 350, "t": 30 }
+      ],
+      "expect": [
+        { "accept": true, "stationary": false },
+        { "accept": false, "stationary": false }
+      ]
+    },
+    {
+      "name": "exactly 200m accuracy accepted",
+      "steps": [{ "lat": 31.2304, "lng": 121.4737, "accuracy": 200, "t": 0 }],
+      "expect": [{ "accept": true, "stationary": false }]
+    },
+    {
+      "name": "teleport keeps newest fix",
+      "steps": [
+        { "lat": 31.2304, "lng": 121.4737, "accuracy": 8, "t": 0 },
+        { "lat": 31.3304, "lng": 121.4737, "accuracy": 8, "t": 1 },
+        { "lat": 31.3314, "lng": 121.4737, "accuracy": 8, "t": 61 }
+      ],
+      "expect": [
+        { "accept": true, "stationary": false },
+        { "accept": true, "stationary": false },
+        { "accept": true, "stationary": false }
+      ]
+    },
+    {
+      "name": "stationary fixes coalesced",
+      "steps": [
+        { "lat": 31.2304, "lng": 121.4737, "accuracy": 8, "t": 0 },
+        { "lat": 31.23043, "lng": 121.47373, "accuracy": 8, "t": 30 },
+        { "lat": 31.23044, "lng": 121.47374, "accuracy": 8, "t": 120 }
+      ],
+      "expect": [
+        { "accept": true, "stationary": false },
+        { "accept": false, "stationary": false },
+        { "accept": false, "stationary": false }
+      ]
+    },
+    {
+      "name": "stationary heartbeat after 5 minutes",
+      "steps": [
+        { "lat": 31.2304, "lng": 121.4737, "accuracy": 8, "t": 0 },
+        { "lat": 31.23041, "lng": 121.47371, "accuracy": 8, "t": 60 },
+        { "lat": 31.23042, "lng": 121.47372, "accuracy": 8, "t": 301 }
+      ],
+      "expect": [
+        { "accept": true, "stationary": false },
+        { "accept": false, "stationary": false },
+        { "accept": true, "stationary": true }
+      ]
+    },
+    {
+      "name": "walking accepted as movement",
+      "steps": [
+        { "lat": 31.2304, "lng": 121.4737, "accuracy": 8, "t": 0 },
+        { "lat": 31.23076, "lng": 121.4737, "accuracy": 8, "t": 30 },
+        { "lat": 31.23364, "lng": 121.4737, "accuracy": 8, "t": 60 }
+      ],
+      "expect": [
+        { "accept": true, "stationary": false },
+        { "accept": true, "stationary": false },
+        { "accept": true, "stationary": false }
+      ]
+    },
+    {
+      "name": "invalid latitude rejected",
+      "steps": [{ "lat": 120, "lng": 121.4737, "accuracy": 8, "t": 0 }],
+      "expect": [{ "accept": false, "stationary": false }]
+    },
+    {
+      "name": "reset clears reference point",
+      "steps": [
+        { "lat": 31.2304, "lng": 121.4737, "accuracy": 8, "t": 0 },
+        { "reset": true },
+        { "lat": 35.0, "lng": 139.0, "accuracy": 8, "t": 1 }
+      ],
+      "expect": [
+        { "accept": true, "stationary": false },
+        { "reset": true },
+        { "accept": true, "stationary": false }
+      ]
+    }
+  ]
+}

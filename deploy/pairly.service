@@ -1,0 +1,55 @@
+# pairly.service - run the Pairly API as a service that survives reboots.
+#
+# Internal use needs the server always up; a phone that can only see your
+# partner when your laptop happens to be open is not a product.
+#
+# This unit file is for a small Linux box or VPS (the realistic home for it).
+# On Windows use the NSSM instructions in docs/DEPLOY.md instead.
+#
+# Install:
+#   sudo cp deploy/pairly.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now pairly
+#   journalctl -u pairly -f
+#
+# Adjust User/WorkingDirectory to match the checkout.
+
+[Unit]
+Description=Pairly location sharing API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pairly
+WorkingDirectory=/opt/pairly
+# 0.0.0.0 so the phones can reach it on the LAN or through a VPN.
+Environment=PAIRLY_HOST=0.0.0.0
+Environment=PAIRLY_PORT=8787
+Environment=PAIRLY_DB=/var/lib/pairly/pairly.db
+Environment=NODE_ENV=production
+
+ExecStart=/usr/bin/node server/index.js
+Restart=always
+RestartSec=3
+
+# The database lives outside the checkout so a redeploy cannot wipe it.
+StateDirectory=pairly
+ReadWritePaths=/var/lib/pairly
+
+# Hardening: the server needs no privileges at all.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
