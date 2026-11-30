@@ -29,3 +29,5 @@ deploy/gh/
 *.pem
 *.p12
 *.mobileprovision
+mobile/signing/certs/
+mobile/signing/build/
