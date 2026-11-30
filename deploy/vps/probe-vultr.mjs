@@ -1,0 +1,17 @@
+﻿const PORT=9444;
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+const list=await fetch(`http://127.0.0.1:${PORT}/json/list`).then(r=>r.json());
+const page=list.find(t=>t.type==="page");
+const ws=new WebSocket(page.webSocketDebuggerUrl);
+await new Promise(r=>ws.onopen=r);
+let id=0; const pend=new Map();
+ws.onmessage=(m)=>{const g=JSON.parse(m.data); if(g.id&&pend.has(g.id)){const{res,rej}=pend.get(g.id);pend.delete(g.id);g.error?rej(new Error(JSON.stringify(g.error))):res(g.result);}};
+const send=(method,params={})=>{const i=++id;ws.send(JSON.stringify({id:i,method,params}));return new Promise((res,rej)=>{pend.set(i,{res,rej});setTimeout(()=>{if(pend.has(i)){pend.delete(i);rej(new Error("timeout"))}},25000)})};
+const ev=async(e)=>{const r=await send("Runtime.evaluate",{expression:e,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)return "EXC: "+(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
+await send("Page.enable"); await send("Runtime.enable");
+await send("Page.navigate",{url:"https://console.vultr.com/"}); await sleep(6000);
+console.log("url:", await ev("location.href"));
+console.log("title:", await ev("document.title"));
+const body=await ev("document.body.innerText.slice(0,400)");
+console.log("--- page text ---");
+console.log(body);

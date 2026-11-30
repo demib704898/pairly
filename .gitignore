@@ -32,3 +32,10 @@ deploy/gh/
 mobile/signing/certs/
 mobile/signing/build/
 # keep deliver/ tracked: it holds the built ipa
+deploy/vps/edge-debug/
+deploy/vps/edgecopy/
+deploy/vps/*.db
+deploy/vps/staging/
+mobile/scripts/dbg-*.mjs
+deploy/vps/*_ed25519
+deploy/vps/*.pub

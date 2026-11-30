@@ -1,6 +1,7 @@
 // app.js - Pairly for iPhone: live map of your partner + background sharing.
 import { isNative, configure, ensureAlways, start, stop, status } from './tracker.js';
 import { LiveMap } from './map.js';
+import { Globe, distanceKm } from './globe.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -76,9 +77,14 @@ function describeNetworkError(err, base) {
 
 // ------------------------------------------------------------------- page
 let map = null;
+let globe = null;
 let activeTab = 'live';
+let activeView = 'globe';
 let refreshTimer = null;
 let hasFramed = false;
+// Set once the first sub-2 km reading is seen, so the UI can point at the street
+// map without fighting a user who deliberately chose the globe.
+let hasAutoSwitchedToMap = false;
 
 function showTab(name) {
   activeTab = name;
@@ -91,8 +97,8 @@ function showTab(name) {
     // The canvas was display:none while the other tab was up, so its measured
     // size is stale; re-measure before drawing.
     requestAnimationFrame(() => {
-      map.resize();
-      fitToPair();
+      if (activeView === 'globe') globe?.resize();
+      else { map.resize(); fitToPair(); }
     });
   }
 }
@@ -100,6 +106,10 @@ function showTab(name) {
 function enterApp() {
   $('auth').classList.add('hidden');
   $('tabbar').classList.remove('hidden');
+  if (!globe) {
+    globe = new Globe($('globe'));
+    $('globeRecentre').addEventListener('click', () => globe.recentre());
+  }
   if (!map) {
     map = new LiveMap($('map'));
     $('zoomIn').addEventListener('click', () => map.zoomBy(1));
@@ -110,6 +120,21 @@ function enterApp() {
   refresh();
   clearInterval(refreshTimer);
   refreshTimer = setInterval(refresh, 5000);
+}
+
+/** Swap between the globe and the street map without losing either state. */
+function showView(name) {
+  activeView = name;
+  $('mapPane').classList.toggle('hidden', name !== 'map');
+  document.querySelector('.globewrap').classList.toggle('hidden', name !== 'globe');
+  for (const b of document.querySelectorAll('.viewtoggle button')) {
+    b.classList.toggle('active', b.dataset.view === name);
+  }
+  // Both canvases were measured while hidden; re-measure before drawing.
+  requestAnimationFrame(() => {
+    if (name === 'globe') globe?.resize();
+    if (name === 'map') { map?.resize(); fitToPair(); }
+  });
 }
 
 // ------------------------------------------------------------------- auth
@@ -184,6 +209,9 @@ async function signIn() {
 
 async function signOut() {
   await stop().catch(() => {});
+  globe?.destroy();
+  globe = null;
+  map = null;
   store.session = null;
   store.tracking = false;
   hasFramed = false;
@@ -306,9 +334,51 @@ async function refreshLive() {
     $('apartNote').textContent = 'waiting for both locations';
   }
 
+  const initials = (name) => (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('');
+
+  // --- globe: both people on one planet, which is what being apart feels like
+  if (globe) {
+    const markers = [];
+    if (mine?.lat != null) {
+      markers.push({
+        lat: mine.lat, lng: mine.lng,
+        label: me.me?.display_name || 'You',
+        color: '#6C8CFF', initials: initials(me.me?.display_name),
+      });
+    }
+    if (them?.lat != null) {
+      markers.push({
+        lat: them.lat, lng: them.lng,
+        label: partner?.display_name || 'Partner',
+        color: '#7BD23D', initials: initials(partner?.display_name),
+      });
+    }
+    globe.setMarkers(markers);
+
+    if (mine?.lat != null && them?.lat != null) {
+      const km = distanceKm(mine, them);
+      $('globeDistance').textContent = km < 1
+        ? `${Math.round(km * 1000)} m`
+        : `${km < 1000 ? km.toFixed(1) : Math.round(km).toLocaleString()} km`;
+      $('globeNote').textContent = statusLine(them, partner?.display_name || 'they');
+
+      // Under ~2 km the two dots occupy the same pixel, so the globe stops
+      // being informative. Say so instead of showing one indistinguishable blob,
+      // and offer the view that actually helps at that range.
+      const tooClose = km < 2;
+      $('globeHint').classList.toggle('hidden', !tooClose);
+      if (tooClose && !hasAutoSwitchedToMap && activeView === 'globe') {
+        hasAutoSwitchedToMap = true;
+      }
+    } else {
+      $('globeDistance').textContent = '—';
+      $('globeNote').textContent = them ? 'waiting for your location' : 'waiting for both locations';
+      $('globeHint').classList.add('hidden');
+    }
+  }
+
   if (!map) return;
 
-  const initials = (name) => (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('');
   map.setMarker('me', mine?.lat != null ? {
     lat: mine.lat, lng: mine.lng, label: 'You', initials: initials(me.me?.display_name),
   } : null);
@@ -481,10 +551,19 @@ for (const btn of document.querySelectorAll('#tabbar button')) {
   btn.addEventListener('click', () => showTab(btn.dataset.tab));
 }
 
-window.addEventListener('resize', () => { if (map) map.resize(); });
+for (const btn of document.querySelectorAll('.viewtoggle button')) {
+  btn.addEventListener('click', () => showView(btn.dataset.view));
+}
+
+window.addEventListener('resize', () => {
+  globe?.resize();
+  map?.resize();
+});
+
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
-    if (map) map.resize();
+    globe?.resize();
+    map?.resize();
     refresh();
   }
 });

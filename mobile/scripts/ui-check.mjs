@@ -143,6 +143,40 @@ try {
 
   check('signed in shows tab bar', await cdp.eval(`!document.getElementById('tabbar').classList.contains('hidden')`));
   check('live tab is active', await cdp.eval(`!document.getElementById('tab-live').classList.contains('hidden')`));
+
+  // --- globe is the default view now
+  check('globe canvas exists', (await count('#globe')) === 1);
+  const globePainted = await cdp.eval(`(() => {
+    const cv = document.getElementById('globe');
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    const seen = new Set();
+    for (let i = 0; i < d.length; i += 4000) seen.add(d[i] + ',' + d[i+1] + ',' + d[i+2]);
+    return seen.size;
+  })()`);
+  check('globe is actually painted', globePainted > 20, `${globePainted} colours`);
+
+  const globeDistance = await cdp.eval(`document.getElementById('globeDistance')?.textContent || ''`);
+  check('globe shows a distance', /m|km|mi/.test(globeDistance), globeDistance);
+
+  const globeGreen = await cdp.eval(`(() => {
+    const cv = document.getElementById('globe');
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] > 90 && d[i] < 160 && d[i+1] > 185 && d[i+2] < 115) n++;
+    }
+    return n;
+  })()`);
+  check('partner marker or arc drawn on the globe', globeGreen > 80, `${globeGreen} accent px`);
+
+  await cdp.shot(path.join(SHOTS, '02a-globe.png'));
+
+  // --- switch to the street map for the map-specific checks
+  await cdp.eval(`[...document.querySelectorAll('.viewtoggle button')].find(b => b.dataset.view === 'map').click()`);
+  await sleep(900);
+  check('street map view opens',
+    await cdp.eval(`!document.getElementById('mapPane').classList.contains('hidden')`));
+
   check('map canvas exists', (await count('#map')) === 1);
 
   const painted = await cdp.eval(`(() => {

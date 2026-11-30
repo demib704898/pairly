@@ -162,6 +162,91 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-so
   color: var(--accent-ink);
 }
 
+/* ------------------------------------------------------------------- globe */
+.globewrap {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: #060b14;
+  height: min(62vh, 500px);
+  border: 1px solid #17233a;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 24px 50px -30px rgba(20, 60, 120, .8);
+}
+#globe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+#globe:active { cursor: grabbing; }
+.globe-overlay { position: absolute; inset: 0; pointer-events: none; }
+.globe-overlay > * { pointer-events: auto; }
+.globe-caption {
+  position: absolute;
+  left: 12px;
+  right: 60px;
+  bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(8, 14, 24, .78);
+  border: 1px solid rgba(120, 160, 230, .22);
+  backdrop-filter: blur(8px);
+  color: #e8eefc;
+}
+.globe-caption .k {
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #7f92b4;
+  font-weight: 700;
+}
+.globe-caption .big {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  color: #eaf2ff;
+}
+.globe-caption .p { font-size: 12.5px; color: #93a6c6; }
+.globe-recentre { position: absolute; top: 12px; right: 12px; }
+
+.globe-hint {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink2);
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+}
+
+.viewtoggle {
+  display: flex;
+  gap: 3px;
+  background: var(--surface2);
+  padding: 3px;
+  border-radius: 11px;
+  margin-bottom: 12px;
+}
+.viewtoggle button {
+  flex: 1;
+  padding: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink2);
+}
+.viewtoggle button.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+}
+
 /* --------------------------------------------------------------------- map */
 .mapwrap {
   position: relative;

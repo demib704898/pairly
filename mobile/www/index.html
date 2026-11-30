@@ -41,22 +41,45 @@
 
   <!-- ---------------------------------------------------------------- live -->
   <section id="tab-live" class="tab hidden">
-    <div class="mapwrap">
-      <canvas id="map"></canvas>
-      <div class="overlay">
-        <button class="mapbtn" id="zoomIn">+</button>
-        <button class="mapbtn" id="zoomOut">−</button>
-        <button class="mapbtn" id="recenter">◎</button>
-      </div>
-      <div class="apart" id="apart">
-        <div class="k">You are apart</div>
-        <div class="big" id="apartValue">—</div>
-        <div class="p" id="apartNote">waiting for locations</div>
+    <div class="globewrap">
+      <canvas id="globe"></canvas>
+      <div class="globe-overlay">
+        <div class="globe-caption" id="globeCaption">
+          <div class="k">Distance apart</div>
+          <div class="big" id="globeDistance">—</div>
+          <div class="p" id="globeNote">waiting for locations</div>
+        </div>
+        <button class="mapbtn globe-recentre" id="globeRecentre" title="Face both of you">◎</button>
       </div>
     </div>
 
-    <div class="card" id="partnerCard">
-      <div class="rowline"><b id="partnerName">Partner</b><span class="tiny" id="partnerSeen"></span></div>
+    <div class="viewtoggle">
+      <button data-view="globe" class="active">Globe</button>
+      <button data-view="map">Street map</button>
+    </div>
+
+    <p class="globe-hint hidden" id="globeHint">
+      You are within 2 km, so both dots sit on the same spot here — switch to the
+      street map to see the actual distance.
+    </p>
+
+    <div id="mapPane" class="hidden">
+      <div class="mapwrap">
+        <canvas id="map"></canvas>
+        <div class="overlay">
+          <button class="mapbtn" id="zoomIn">+</button>
+          <button class="mapbtn" id="zoomOut">−</button>
+          <button class="mapbtn" id="recenter">◎</button>
+        </div>
+        <div class="apart" id="apart">
+          <div class="k">You are apart</div>
+          <div class="big" id="apartValue">—</div>
+          <div class="p" id="apartNote">waiting for locations</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="partnerCard">      <div class="rowline"><b id="partnerName">Partner</b><span class="tiny" id="partnerSeen"></span></div>
       <div class="tiles">
         <div class="tile"><div class="k">Battery</div><div class="v" id="tBattery">—</div></div>
         <div class="tile"><div class="k">Network</div><div class="v" id="tNetwork">—</div></div>
