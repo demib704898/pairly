@@ -1,6 +1,9 @@
 import Foundation
 import CoreLocation
 import UIKit
+// Capacitor's plugin base classes live in the Capacitor module. Without this
+// import every CAP* type is "not in scope" and the plugin does not compile.
+import Capacitor
 
 /// Background location tracking for iOS.
 ///

@@ -14,6 +14,7 @@ public final class UploadQueue {
 
     private let spool: PointSpool
     private var apiBase = "http://127.0.0.1:8787"
+    // `var`, not `let`: a 401 clears the session so later flushes stop retrying.
     private var sessionId: String?
 
     private var timer: Timer?
@@ -61,7 +62,7 @@ public final class UploadQueue {
     /// One batch. Exposed (not private) so it can be driven from tests.
     @discardableResult
     public func flush() -> Bool {
-        guard !isFlushing, let sessionId, !sessionId.isEmpty else { return false }
+        guard !isFlushing, let token = sessionId, !token.isEmpty else { return false }
         let batch = spool.peek(limit: maxBatch)
         guard !batch.isEmpty else {
             scheduleNext(after: 20)
@@ -75,7 +76,7 @@ public final class UploadQueue {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("sid=\(sessionId)", forHTTPHeaderField: "Cookie")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.timeoutInterval = 15
         request.httpBody = try? JSONSerialization.data(withJSONObject: ["points": batch.map(\.jsonObject)])
 
