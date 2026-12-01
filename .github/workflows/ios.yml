@@ -34,7 +34,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Vendor Capacitor core
-        run: node scripts/vendor-capacitor.mjs mobile
+        run: node scripts/vendor-capacitor.mjs .
 
       - name: Sync Capacitor
         run: npx cap sync ios
