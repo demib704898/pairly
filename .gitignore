@@ -61,3 +61,6 @@ deliver/ipa5/
 deliver/ipa6/
 deliver/unpacked5/
 deploy/sideloadly/
+mobile/scripts/probe-*.mjs
+deploy/vps/demo.pid
+mobile/scripts/probe-zoom.mjs
