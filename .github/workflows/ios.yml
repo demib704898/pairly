@@ -39,12 +39,6 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync ios
 
-      - name: Register tracker plugin sources
-        run: |
-          mkdir -p ios/App/App/Pairly
-          cp ios-plugin/ios/*.swift ios/App/App/Pairly/
-          node scripts/add-ios-sources.mjs ios/App
-
       - name: Apply Info.plist keys
         run: node scripts/configure-ios.mjs ios/App
 
