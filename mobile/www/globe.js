@@ -25,7 +25,11 @@ export class Globe {
     this.tilt = opts.tilt ?? 12 * DEG; // slight axial tilt for depth
     this.markers = [];
     this.autoRotate = opts.autoRotate !== false;
+    // Zoom grows the globe beyond the canvas so a city becomes readable.
+    // 1 = whole planet visible; up to ~4 = close-in on a region.
+    this.zoom = 1;
     this._drag = null;
+    this._pinch = null;
     this._raf = null;
     this._last = 0;
     this._bind();
@@ -41,7 +45,7 @@ export class Globe {
     this.cv.width = Math.round(this.w * dpr);
     this.cv.height = Math.round(this.h * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.R = Math.min(this.w, this.h) * 0.42;
+    this.R = Math.min(this.w, this.h) * 0.42 * this.zoom;
     this.cx = this.w / 2;
     this.cy = this.h / 2;
     this._seedStars();
@@ -102,7 +106,8 @@ export class Globe {
     const cv = this.cv;
     const pt = (e) => {
       const r = cv.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top };
+      const t = e.touches?.[0] || e;
+      return { x: t.clientX - r.left, y: t.clientY - r.top };
     };
     cv.addEventListener('pointerdown', (e) => {
       const p = pt(e);
@@ -113,14 +118,53 @@ export class Globe {
     cv.addEventListener('pointermove', (e) => {
       if (!this._drag) return;
       const p = pt(e);
-      this.spin = this._drag.spin + (p.x - this._drag.x) * 0.008;
-      this.tilt = Math.max(-1.2, Math.min(1.2, this._drag.tilt + (p.y - this._drag.y) * 0.006));
+      // When zoomed in, rotation slows proportionally so dragging stays 1:1
+      // with the on-screen surface instead of flying past it.
+      const speed = 0.008 / this.zoom;
+      this.spin = this._drag.spin + (p.x - this._drag.x) * speed;
+      this.tilt = Math.max(-1.2, Math.min(1.2,
+        this._drag.tilt + (p.y - this._drag.y) * (0.006 / this.zoom)));
       this.draw();
       e.preventDefault();
     }, { passive: false });
     const end = () => { this._drag = null; };
     cv.addEventListener('pointerup', end);
     cv.addEventListener('pointercancel', end);
+
+    // Mouse wheel: zoom around the cursor so what you point at stays put.
+    cv.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      this.zoomBy(e.deltaY > 0 ? -0.15 : 0.15);
+    }, { passive: false });
+
+    // Two-finger pinch zoom (touch devices).
+    cv.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        const [a, b] = e.touches;
+        this._pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        this._drag = null;
+      }
+    }, { passive: true });
+    cv.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && this._pinch) {
+        const [a, b] = e.touches;
+        const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        this.zoomBy((d - this._pinch) * 0.005);
+        this._pinch = d;
+        e.preventDefault();
+      }
+    }, { passive: false });
+    cv.addEventListener('touchend', () => { this._pinch = null; }, { passive: true });
+  }
+
+  /** Grow/shrink the globe, keeping the current centre of interest in view. */
+  zoomBy(delta) {
+    const prev = this.zoom;
+    this.zoom = Math.max(1, Math.min(4, this.zoom + delta));
+    if (this.zoom === prev) return;
+    this.R = Math.min(this.w, this.h) * 0.42 * this.zoom;
+    this._userRotated = true;
+    this.draw();
   }
 
   // ------------------------------------------------------------ animation
@@ -128,7 +172,7 @@ export class Globe {
     const loop = (t) => {
       const dt = this._last ? Math.min(64, t - this._last) : 16;
       this._last = t;
-      if (this.autoRotate && !this._drag) {
+      if (this.autoRotate && !this._drag && this.zoom < 1.4) {
         this.spin += dt * 0.00006; // ~1 revolution per 3 minutes
         this.draw();
       }
@@ -251,8 +295,10 @@ export class Globe {
     ctx.lineWidth = 0.6;
     ctx.strokeStyle = 'rgba(150,190,255,0.13)';
 
-    // meridians every 30 deg
-    for (let lng = -180; lng < 180; lng += 30) {
+    // Detail level rises with zoom: at close range the grid resolves from
+    // continent-scale (30 deg) to country (10 deg) to city (2 deg) spacing.
+    const stepDeg = this.zoom >= 2.6 ? 2 : this.zoom >= 1.8 ? 10 : 30;
+    for (let lng = -180; lng < 180; lng += stepDeg) {
       ctx.beginPath();
       let started = false;
       for (let lat = -90; lat <= 90; lat += 4) {
@@ -264,8 +310,7 @@ export class Globe {
       ctx.stroke();
     }
 
-    // parallels every 30 deg
-    for (let lat = -60; lat <= 60; lat += 30) {
+    for (let lat = -80; lat <= 80; lat += stepDeg) {
       ctx.beginPath();
       let started = false;
       for (let lng = -180; lng <= 180; lng += 4) {
@@ -404,7 +449,7 @@ export class Globe {
 
       // label
       if (m.label) {
-        ctx.font = '600 11px -apple-system, system-ui, sans-serif';
+        ctx.font = "600 " + Math.round(11 * Math.min(2, this.zoom)) + "px -apple-system, system-ui, sans-serif";
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
         const tw = ctx.measureText(m.label).width;
