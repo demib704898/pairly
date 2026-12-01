@@ -216,9 +216,123 @@ export class Globe {
 
     this._drawSpace();
     this._drawGlobe();
+    // Land goes under the graticule so the grid reads as an overlay on Earth.
+    this._drawLand();
     this._drawGraticule();
     this._drawArc();
     this._drawMarkers();
+  }
+
+  /** Load coastline rings once; draw them as land on the sphere. */
+  async loadCoastline(url) {
+    if (!url) return;
+    this.coastUrl = url;
+    const cacheKey = 'pairly.coastline.v1';
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        this.rings = JSON.parse(cached).rings;
+        this.draw();
+        return;
+      }
+    } catch { /* cache unavailable: fall through to fetch */ }
+
+    try {
+      const res = await fetch(url, { cache: 'force-cache' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!Array.isArray(data?.rings)) return;
+      this.rings = data.rings;
+      try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch { /* quota */ }
+      this.draw();
+    } catch {
+      // No coastline: the graticule still conveys the globe.
+    }
+  }
+
+  /**
+   * Land polygons, clipped to the visible hemisphere.
+   *
+   * A ring that straddles the limb must be cut at the horizon: the visible run
+   * is drawn as-is, and the path is closed by following the silhouette arc
+   * between the exit and entry points. Dropping hidden vertices and closing
+   * with a straight line cuts a chord across the planet; projecting every hidden
+   * vertex onto the rim fills the whole disc.
+   */
+  _drawLand() {
+    if (!this.rings?.length) return;
+    const { ctx, R, cx, cy } = this;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.clip();
+
+    ctx.fillStyle = 'rgba(52, 104, 96, 0.95)';
+    ctx.strokeStyle = 'rgba(122, 196, 146, 0.45)';
+    ctx.lineWidth = 0.6;
+
+    // Where a segment crosses the horizon, return the point on the rim.
+    const crossing = (from, to) => {
+      const t = from.z / (from.z - to.z || 1e-6);
+      const x = from.x + (to.x - from.x) * t;
+      const y = from.y + (to.y - from.y) * t;
+      const dx = x - cx;
+      const dy = y - cy;
+      const len = Math.hypot(dx, dy) || 1;
+      return { x: cx + (dx / len) * R, y: cy + (dy / len) * R };
+    };
+
+    for (const ring of this.rings) {
+      const pts = ring.map(([lng, lat]) => this.project(lat, lng));
+      const n = pts.length;
+      if (n < 3) continue;
+
+      const runs = [];
+      let run = null;
+
+      for (let i = 0; i < n; i++) {
+        const prev = pts[(i - 1 + n) % n];
+        const cur = pts[i];
+        const curVis = cur.z > 0;
+        const prevVis = prev.z > 0;
+
+        if (curVis && !prevVis) {
+          // entering the visible hemisphere
+          run = [crossing(prev, cur)];
+          run.push({ x: cur.x, y: cur.y });
+        } else if (curVis) {
+          if (!run) run = [];
+          run.push({ x: cur.x, y: cur.y });
+        } else if (prevVis && run) {
+          // leaving: end the run at the horizon
+          run.push(crossing(prev, cur));
+          runs.push(run);
+          run = null;
+        }
+      }
+      if (run && run.length >= 2) runs.push(run);
+
+      for (const r of runs) {
+        if (r.length < 2) continue;
+        ctx.beginPath();
+        ctx.moveTo(r[0].x, r[0].y);
+        for (let i = 1; i < r.length; i++) ctx.lineTo(r[i].x, r[i].y);
+
+        // Close along the horizon so the shape hugs the limb rather than
+        // slicing across the disc.
+        const a0 = Math.atan2(r[r.length - 1].y - cy, r[r.length - 1].x - cx);
+        const a1 = Math.atan2(r[0].y - cy, r[0].x - cx);
+        // Sweep the short way round.
+        let delta = a1 - a0;
+        while (delta > Math.PI) delta -= Math.PI * 2;
+        while (delta < -Math.PI) delta += Math.PI * 2;
+        ctx.arc(cx, cy, R, a0, a0 + delta, delta < 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.restore();
   }
 
   _seedStars() {
