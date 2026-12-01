@@ -22,7 +22,7 @@ const REQUIRED = {
   NSMotionUsageDescription:
     `\t<key>NSMotionUsageDescription</key>\n\t<string>Pairly uses motion data to tell walking and driving apart, so movement updates stay accurate without draining the battery.</string>`,
   NSAppTransportSecurity:
-    `\t<key>NSAppTransportSecurity</key>\n\t<dict>\n\t\t<key>NSAllowsLocalNetworking</key>\n\t\t<true/>\n\t</dict>`,
+    `\t<key>NSAppTransportSecurity</key>\n\t<dict>\n\t\t<key>NSAllowsArbitraryLoads</key>\n\t\t<true/>\n\t</dict>`,
 };
 
 if (!fs.existsSync(plistPath)) {
