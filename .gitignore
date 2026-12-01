@@ -56,3 +56,8 @@ deploy/vps/list-tabs.mjs
 deploy/vps/relaunch-edge-with-cdp.mjs
 deploy/vps/decrypt-login.ps1
 deploy/vps/fmt.mjs
+mobile/scripts/prune-plugin-sources.mjs
+deliver/ipa5/
+deliver/ipa6/
+deliver/unpacked5/
+deploy/sideloadly/
