@@ -91,6 +91,13 @@ export class LiveMap {
         this._amapAddMarker(id, m);
       }
       this.mode = 'amap';
+
+      // Satellite imagery plus a transparent road/label overlay: the plain
+      // street style shows almost nothing at city scale outside major roads,
+      // which is what made the map look empty when zoomed in.
+      this.satelliteLayer = new AMap.TileLayer.Satellite();
+      this.roadNetLayer = new AMap.TileLayer.RoadNet();
+      this._satelliteOn = false;
     } catch (e) {
       // Anything unexpected: stay on the canvas grid.
       this.amap = null;
@@ -105,7 +112,7 @@ export class LiveMap {
     if (!this.amap) return;
     const AMap = window.AMap;
     if (m.el) { m.el.remove(); m.el = null; } // drop the canvas-mode badge
-    const color = id === 'me' ? '#3B82F6' : '#22C55E';
+    const color = m.color || (id === 'me' ? '#3B82F6' : '#22C55E');
     const marker = new AMap.Marker({
       position: [m.lng, m.lat],
       content: `<div style="width:44px;height:44px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;font-family:-apple-system,system-ui;">${(m.initials || '?')}</div>`,
@@ -196,8 +203,60 @@ export class LiveMap {
   }
 
   setTrack(points) {
-    this.track = (points || []).filter((p) => p && Number.isFinite(p.lat));
-    if (!this.amap) this.draw();
+    this.track = (points || []).filter((p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng));
+    if (!this.amap) { this.draw(); return; }
+
+    // AMap rejects an empty path, so clearing the trail means hiding the line
+    // rather than setting it to [].
+    if (!this.track.length) {
+      if (this._trailLine) {
+        this._trailLine.setPath([]);
+        this._trailLine.setMap(null);
+        this._trailLine = null;
+      }
+      return;
+    }
+
+    const path = this.track.map((p) => [p.lng, p.lat]);
+    if (!this._trailLine) {
+      this._trailLine = new window.AMap.Polyline({
+        path,
+        strokeColor: '#22C55E',
+        strokeWeight: 4,
+        strokeOpacity: 0.85,
+        showDir: true,
+      });
+      this._trailLine.setMap(this.amap);
+    } else {
+      this._trailLine.setPath(path);
+      this._trailLine.setMap(this.amap);
+    }
+  }
+
+  /** Toggle satellite imagery; returns the new state. */
+  toggleSatellite(on) {
+    const want = on === undefined ? !this._satelliteOn : !!on;
+    if (!this.amap) { this._satelliteOn = want; return want; }
+    if (want) {
+      this.amap.add([this.satelliteLayer, this.roadNetLayer]);
+    } else {
+      this.amap.remove([this.satelliteLayer, this.roadNetLayer]);
+    }
+    this._satelliteOn = want;
+    return want;
+  }
+
+  /** Move a marker without recreating it (used by the trail playback cursor). */
+  moveMarker(id, lat, lng) {
+    const m = this.markers[id];
+    if (!m) return;
+    m.lat = lat;
+    m.lng = lng;
+    if (this.amap && m._amapMarker) {
+      m._amapMarker.setPosition([lng, lat]);
+    } else {
+      this.draw();
+    }
   }
 
   resize() {
@@ -322,7 +381,7 @@ export class LiveMap {
       const s = this.project(m.lat, m.lng);
       const x = s.x + ox;
       const y = s.y + oy;
-      const color = id === 'me' ? '#3B82F6' : '#22C55E';
+      const color = m.color || (id === 'me' ? '#3B82F6' : '#22C55E');
       // pulse
       ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2);
       ctx.strokeStyle = color; ctx.globalAlpha = 0.25; ctx.lineWidth = 3; ctx.stroke();
