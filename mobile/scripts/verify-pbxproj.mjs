@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const appDir = path.resolve(process.argv[2] || 'ios/App');
+const root = path.resolve(appDir, '..', '..');  // mobile/ — plugin package lives beside ios/
 const pbxPath = path.join(appDir, 'App.xcodeproj', 'project.pbxproj');
 const text = fs.readFileSync(pbxPath, 'utf8');
 
@@ -32,32 +33,21 @@ for (const section of ['PBXBuildFile', 'PBXFileReference', 'PBXSourcesBuildPhase
 }
 
 // --- 3. plugin sources are wired in all four places -------------------------
+// The tracker plugin now ships as a local Capacitor plugin
 const PLUGINS = ['PairlyTrackerPlugin.swift', 'SamplingPolicy.swift', 'PointSpool.swift', 'UploadQueue.swift'];
-
+const pluginPkgDir = path.join(root, 'pairly-tracker-plugin');
 for (const file of PLUGINS) {
-  const escaped = file.replace('.', '\\.');
-  const buildMatch = text.match(new RegExp(`\\t\\t([A-F0-9]{24}) /\\* ${escaped} in Sources \\*/ = \\{isa = PBXBuildFile; fileRef = ([A-F0-9]{24})`));
-  const refMatch = text.match(new RegExp(`\\t\\t([A-F0-9]{24}) /\\* ${escaped} \\*/ = \\{isa = PBXFileReference`));
-
-  check(`${file}: has PBXBuildFile`, !!buildMatch);
-  check(`${file}: has PBXFileReference`, !!refMatch);
-  if (buildMatch && refMatch) {
-    check(`${file}: buildFile references its own fileRef`,
-      buildMatch[2] === refMatch[1], `${buildMatch[2]} vs ${refMatch[1]}`);
-
-    const groupHit = text.includes(`\t\t\t\t${refMatch[1]} /* ${file} */,`);
-    const sourcesHit = text.includes(`\t\t\t\t${buildMatch[1]} /* ${file} in Sources */,`);
-    check(`${file}: listed in its group`, groupHit);
-    check(`${file}: listed in the Sources phase`, sourcesHit);
-  }
-  check(`${file}: path is Pairly/${file}`, text.includes(`path = "Pairly/${file}"`));
+  check(`${file}: NOT compiled into the app target (pod owns it)`,
+    !text.includes(`${file} in Sources`), `${file} in Sources`);
+  check(`${file}: lives in the plugin package`, fs.existsSync(path.join(pluginPkgDir, 'ios', file)));
 }
-
-// --- 4. the sources actually exist on disk ----------------------------------
-const dir = path.join(appDir, 'App', 'Pairly');
-for (const file of PLUGINS) {
-  check(`${file}: exists at App/Pairly/`, fs.existsSync(path.join(dir, file)));
-}
+check('plugin package has a podspec', fs.existsSync(path.join(pluginPkgDir, 'pairly-tracker-plugin.podspec')));
+check('plugin package declares capacitor.ios.src',
+  JSON.parse(fs.readFileSync(path.join(pluginPkgDir, 'package.json'), 'utf8')).capacitor?.ios?.src === 'ios');
+check('Podfile references the plugin pod',
+  fs.readFileSync(path.join(appDir, 'Podfile'), 'utf8').includes("pod 'PairlyTrackerPlugin'"));
+check('capacitor.config.json registers the plugin class',
+  fs.readFileSync(path.join(appDir, 'App', 'capacitor.config.json'), 'utf8').includes('PairlyTrackerPlugin'));
 
 // --- 5. Info.plist carries the background-location contract -----------------
 const plistPath = path.join(appDir, 'App', 'Info.plist');
