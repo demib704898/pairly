@@ -7,10 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		8791E9F3E7FBF09E8F585E76 /* UploadQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = D622724CE27A1D655DC79822 /* UploadQueue.swift */; };
-		A4653F8845178972C99C28BA /* PointSpool.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B4832B78EA1B515C0D6940 /* PointSpool.swift */; };
-		69DB845ECEB0D16E3BBDA21C /* SamplingPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C63EF30F44562D6A97C5E30 /* SamplingPolicy.swift */; };
-		C4F18232952A1EC6A8A0F867 /* PairlyTrackerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331E637123FA6ACAF8B1050E /* PairlyTrackerPlugin.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
@@ -23,10 +19,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		D622724CE27A1D655DC79822 /* UploadQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pairly/UploadQueue.swift"; sourceTree = "<group>"; };
-		B2B4832B78EA1B515C0D6940 /* PointSpool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pairly/PointSpool.swift"; sourceTree = "<group>"; };
-		3C63EF30F44562D6A97C5E30 /* SamplingPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pairly/SamplingPolicy.swift"; sourceTree = "<group>"; };
-		331E637123FA6ACAF8B1050E /* PairlyTrackerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Pairly/PairlyTrackerPlugin.swift"; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -86,10 +78,6 @@
 				9582B6842FE996800072D4E8 /* SceneDelegate.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
-				D622724CE27A1D655DC79822 /* UploadQueue.swift */,
-				B2B4832B78EA1B515C0D6940 /* PointSpool.swift */,
-				3C63EF30F44562D6A97C5E30 /* SamplingPolicy.swift */,
-				331E637123FA6ACAF8B1050E /* PairlyTrackerPlugin.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -225,10 +213,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
-				8791E9F3E7FBF09E8F585E76 /* UploadQueue.swift in Sources */,
-				A4653F8845178972C99C28BA /* PointSpool.swift in Sources */,
-				69DB845ECEB0D16E3BBDA21C /* SamplingPolicy.swift in Sources */,
-				C4F18232952A1EC6A8A0F867 /* PairlyTrackerPlugin.swift in Sources */,
 				9582B6852FE996820072D4E8 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
