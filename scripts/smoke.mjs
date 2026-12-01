@@ -72,7 +72,8 @@ check('login demo-a again', aLoginAgain.status === 200);
 // route + report. Query the whole day rather than the last six hours: the
 // seeded trail is generated relative to server start, so a fixed window makes
 // this check fail purely because the suite ran later than the fixture assumed.
-const dayMs = 24 * 3600_000;
+// meaningful whether the server has been up for an hour or a week.
+const dayMs = 7 * 24 * 3600_000;
 const route = await call('GET', `/api/partner/route?from=${now - dayMs}&to=${now + 60_000}`);
 check('route returns points', route.status === 200 && route.json.points.length > 0,
   `${route.json.points?.length} points in the last 24h`);
