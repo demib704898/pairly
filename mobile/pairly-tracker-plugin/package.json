@@ -1,0 +1,12 @@
+{
+  "name": "pairly-tracker-plugin",
+  "version": "1.0.0",
+  "description": "Native background-location plugin for the Pairly iOS app (local Capacitor plugin)",
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    }
+  },
+  "keywords": ["capacitor", "plugin", "local"],
+  "private": true
+}
