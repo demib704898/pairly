@@ -84,12 +84,12 @@
 	<!-- Networking.
 	     The app talks to either a plain-http server on the LAN or an https
 	     tunnel (Cloudflare / localtunnel) when the phone and the computer are
-	     not on the same network. NSAllowsLocalNetworking covers the LAN case;
+	     not on the same network. NSAllowsArbitraryLoads covers both LAN and public-HTTP servers;
 	     public https endpoints already satisfy ATS so no arbitrary-loads
 	     exception is needed. -->
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<key>NSAllowsLocalNetworking</key>
+		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
 </dict>
