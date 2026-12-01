@@ -66,3 +66,11 @@ export async function ensureAlways({ onUpdate } = {}) {
   }
   return current;
 }
+export async function getStoredSession() {
+  if (!isNative()) return { apiBase: '', sessionId: '' };
+  try {
+    return await Native.getStoredSession();
+  } catch {
+    return { apiBase: '', sessionId: '' };
+  }
+}
