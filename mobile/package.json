@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "pairly-mobile",
   "version": "1.0.0",
   "private": true,
@@ -9,7 +9,8 @@
   },
   "dependencies": {
     "@capacitor/core": "8.6.3",
-    "@capacitor/ios": "8.6.3"
+    "@capacitor/ios": "8.6.3",
+    "pairly-tracker-plugin": "file:pairly-tracker-plugin"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3"
