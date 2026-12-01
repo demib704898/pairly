@@ -270,6 +270,7 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-so
   right: 12px;
   display: grid;
   gap: 8px;
+  z-index: 5;
 }
 .mapbtn {
   width: 38px;
@@ -290,6 +291,7 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-so
   bottom: 12px;
   padding: 10px 14px;
   border-radius: 14px;
+  z-index: 5;
   background: rgba(255, 255, 255, .96);
   border: 1px solid var(--line);
   box-shadow: 0 1px 3px rgba(0, 0, 0, .07);
