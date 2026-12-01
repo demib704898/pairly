@@ -1,6 +1,7 @@
 // app.js - Pairly for iPhone: live map of your partner + background sharing.
-import { isNative, configure, ensureAlways, start, stop, status } from './tracker.js';
+import { isNative, configure, ensureAlways, start, stop, status, getStoredSession } from './tracker.js';
 import { LiveMap } from './map.js';
+import { TrailPlayback } from './trail.js';
 import { Globe, distanceKm } from './globe.js';
 
 const $ = (id) => document.getElementById(id);
@@ -78,6 +79,7 @@ function describeNetworkError(err, base) {
 // ------------------------------------------------------------------- page
 let map = null;
 let globe = null;
+let trail = null;
 let activeTab = 'live';
 let activeView = 'globe';
 let refreshTimer = null;
@@ -87,6 +89,7 @@ let hasFramed = false;
 let hasAutoSwitchedToMap = false;
 
 function showTab(name) {
+  if (name !== 'live' && trail?.active) trail.stop();
   activeTab = name;
   $('tab-live').classList.toggle('hidden', name !== 'live');
   $('tab-share').classList.toggle('hidden', name !== 'share');
@@ -112,6 +115,9 @@ function enterApp() {
     window.__pairlyGlobe = globe;
     document.getElementById('globeZoomIn').addEventListener('click', () => globe.zoomBy(0.35));
     document.getElementById('globeZoomOut').addEventListener('click', () => globe.zoomBy(-0.35));
+    // Coastlines come from our own server so the globe looks like Earth
+    // without depending on a third-party tile service.
+    globe.loadCoastline((store.apiBase || '') + '/geo/coastline.json');
   }
   if (!map) {
     map = new LiveMap($('map'));
@@ -119,6 +125,23 @@ function enterApp() {
     $('zoomIn').addEventListener('click', () => map.zoomBy(1));
     $('zoomOut').addEventListener('click', () => map.zoomBy(-1));
     $('recenter').addEventListener('click', () => fitToPair());
+
+    // Satellite imagery makes detail readable at city scale; the plain street
+    // style shows almost nothing once you zoom into an ordinary neighbourhood.
+    $('mapStyle').addEventListener('click', () => {
+      const on = map.toggleSatellite();
+      $('mapStyle').classList.toggle('on', on);
+      toast(on ? 'Satellite on' : 'Satellite off');
+    });
+
+    trail = new TrailPlayback({
+      fetchRoute: async (from, to) => {
+        const res = await api(`/api/partner/route?from=${from}&to=${to}`);
+        return res;
+      },
+      map,
+      ui: { toggle: $('trailToggle'), slider: $('trailSlider'), time: $('trailTime') },
+    });
   }
   showTab('live');
   refresh();
@@ -128,6 +151,7 @@ function enterApp() {
 
 /** Swap between the globe and the street map without losing either state. */
 function showView(name) {
+  if (name !== 'map' && trail?.active) trail.stop();
   activeView = name;
   $('mapPane').classList.toggle('hidden', name !== 'map');
   document.querySelector('.globewrap').classList.toggle('hidden', name !== 'globe');
@@ -574,6 +598,19 @@ document.addEventListener('visibilitychange', () => {
 
 // ------------------------------------------------------------------- boot
 (async function boot() {
+  // A reinstall replaces the WebView data store but keeps UserDefaults, so the
+  // session is also written natively. Restore from there before showing the
+  // login form: that is what makes a re-signed build skip the sign-in screen.
+  if (!store.session) {
+    try {
+      const saved = await getStoredSession();
+      if (saved?.sessionId) {
+        if (saved.apiBase) store.apiBase = saved.apiBase;
+        store.session = saved.sessionId;
+      }
+    } catch { /* native side absent: stay on the login form */ }
+  }
+
   $('apiBase').value = store.apiBase || guessServer();
   if (store.session) {
     try {
