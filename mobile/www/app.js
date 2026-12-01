@@ -112,6 +112,7 @@ function enterApp() {
   }
   if (!map) {
     map = new LiveMap($('map'));
+    window.__pairlyMap = map;
     $('zoomIn').addEventListener('click', () => map.zoomBy(1));
     $('zoomOut').addEventListener('click', () => map.zoomBy(-1));
     $('recenter').addEventListener('click', () => fitToPair());
