@@ -45,3 +45,14 @@ deliver/unpacked/
 deliver/unpacked2/
 deliver/*.zip
 deliver/Pairly.ipa
+deploy/vps/xray-config.json
+deploy/vps/proxy-client.txt
+deploy/vps/pairly.service
+deploy/vps/edge-tabs.json
+deploy/vps/vultr-jwt.txt
+deploy/vps/reset-inline.cjs
+deploy/vps/*-vultr*.mjs
+deploy/vps/list-tabs.mjs
+deploy/vps/relaunch-edge-with-cdp.mjs
+deploy/vps/decrypt-login.ps1
+deploy/vps/fmt.mjs

@@ -1,0 +1,27 @@
+[Unit]
+Description=Pairly location sharing API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pairly
+WorkingDirectory=/opt/pairly
+Environment=PAIRLY_HOST=0.0.0.0
+Environment=PAIRLY_PORT=8787
+Environment=PAIRLY_DB=/var/lib/pairly/pairly.db
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node server/index.js
+Restart=always
+RestartSec=3
+StateDirectory=pairly
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pairly
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
