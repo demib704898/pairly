@@ -41,7 +41,7 @@ for (const file of PLUGINS) {
     !text.includes(`${file} in Sources`), `${file} in Sources`);
   check(`${file}: lives in the plugin package`, fs.existsSync(path.join(pluginPkgDir, 'ios', file)));
 }
-check('plugin package has a podspec', fs.existsSync(path.join(pluginPkgDir, 'pairly-tracker-plugin.podspec')));
+check('plugin package has a podspec', fs.existsSync(path.join(pluginPkgDir, 'PairlyTrackerPlugin.podspec')));
 check('plugin package declares capacitor.ios.src',
   JSON.parse(fs.readFileSync(path.join(pluginPkgDir, 'package.json'), 'utf8')).capacitor?.ios?.src === 'ios');
 check('Podfile references the plugin pod',
