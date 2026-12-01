@@ -34,7 +34,8 @@ public class PairlyTrackerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestAlwaysAuthorization", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "configure", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "configure", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getStoredSession", returnType: CAPPluginReturnPromise)
     ]
 
     private let manager = CLLocationManager()
@@ -82,6 +83,17 @@ public class PairlyTrackerPlugin: CAPPlugin, CAPBridgedPlugin {
         if let sid = sessionId { defaults.set(sid, forKey: "pairly.sessionId") }
         uploader.configure(apiBase: apiBase, sessionId: sessionId)
         call.resolve()
+    }
+
+    /// Return the session persisted in UserDefaults so the WebView can restore
+    /// a login after a reinstall. UserDefaults survives app replacement (the
+    /// WKWebView localStorage does not), so this is the durable copy.
+    @objc public func getStoredSession(_ call: CAPPluginCall) {
+        let defaults = UserDefaults.standard
+        call.resolve([
+            "apiBase": defaults.string(forKey: "pairly.apiBase") ?? "",
+            "sessionId": defaults.string(forKey: "pairly.sessionId") ?? "",
+        ])
     }
 
     @objc public func requestAlwaysAuthorization(_ call: CAPPluginCall) {
