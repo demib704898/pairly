@@ -109,6 +109,9 @@ function enterApp() {
   if (!globe) {
     globe = new Globe($('globe'));
     $('globeRecentre').addEventListener('click', () => globe.recentre());
+    window.__pairlyGlobe = globe;
+    document.getElementById('globeZoomIn').addEventListener('click', () => globe.zoomBy(0.35));
+    document.getElementById('globeZoomOut').addEventListener('click', () => globe.zoomBy(-0.35));
   }
   if (!map) {
     map = new LiveMap($('map'));
